@@ -11,6 +11,7 @@ import {ProductPrice} from '~/components/ProductPrice';
 import {ProductImage} from '~/components/ProductImage';
 import {ProductForm} from '~/components/ProductForm';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
+import CustomReviewSlider from '~/components/customReviewSlider';
 
 /**
  * @type {Route.MetaFunction}
@@ -80,12 +81,58 @@ function loadDeferredData({context, params}) {
   // Put any API calls that is not critical to be available on first page render
   // For example: product reviews, product recommendations, social feeds.
 
-  return {};
+  // Example static reviews (replace with real API call as needed)
+  const reviews = [
+    {
+      id: 'r1',
+      rating: 5,
+      text: 'Fantastic product — exactly as described. Highly recommended!',
+      author: 'Jane D.',
+      date: '2025-10-02',
+    },
+    {
+      id: 'r2',
+      rating: 4,
+      text: 'Very good quality and fast shipping. Will buy again.',
+      author: 'Mark T.',
+      date: '2025-09-15',
+    },
+    {
+      id: 'r3',
+      rating: 5,
+      text: 'Exceeded expectations — great value.',
+      author: 'Priya S.',
+      date: '2025-11-06',
+    },
+    {
+      id: 'r1',
+      rating: 5,
+      text: 'Fantastic product — exactly as described. Highly recommended!',
+      author: 'Jane D.',
+      date: '2025-10-02',
+    },
+    {
+      id: 'r1',
+      rating: 5,
+      text: 'Fantastic product — exactly as described. Highly recommended!',
+      author: 'Jane D.',
+      date: '2025-10-02',
+    },
+    {
+      id: 'r1',
+      rating: 5,
+      text: 'Fantastic product — exactly as described. Highly recommended!',
+      author: 'Jane D.',
+      date: '2025-10-02',
+    },
+  ];
+
+  return {reviews};
 }
 
 export default function Product() {
   /** @type {LoaderReturnData} */
-  const {product} = useLoaderData();
+  const {product, reviews = []} = useLoaderData();
 
   // Optimistically selects a variant with given available variant information
   const selectedVariant = useOptimisticVariant(
@@ -106,44 +153,49 @@ export default function Product() {
   const {title, descriptionHtml} = product;
 
   return (
-    <div className="product">
-      <ProductImage image={selectedVariant?.image} />
-      <div className="product-main">
-        <h1>{title}</h1>
-        <ProductPrice
-          price={selectedVariant?.price}
-          compareAtPrice={selectedVariant?.compareAtPrice}
+    <>
+      <div className="product">
+        <ProductImage image={selectedVariant?.image} />
+        <div className="product-main">
+          <h1>{title}</h1>
+          <ProductPrice
+            price={selectedVariant?.price}
+            compareAtPrice={selectedVariant?.compareAtPrice}
+          />
+          <br />
+          <ProductForm
+            productOptions={productOptions}
+            selectedVariant={selectedVariant}
+          />
+          <br />
+          <br />
+          <p>
+            <strong>Description</strong>
+          </p>
+          <br />
+          <div dangerouslySetInnerHTML={{__html: descriptionHtml}} />
+          <br />
+          <br />
+        </div>
+
+        <Analytics.ProductView
+          data={{
+            products: [
+              {
+                id: product.id,
+                title: product.title,
+                price: selectedVariant?.price.amount || '0',
+                vendor: product.vendor,
+                variantId: selectedVariant?.id || '',
+                variantTitle: selectedVariant?.title || '',
+                quantity: 1,
+              },
+            ],
+          }}
         />
-        <br />
-        <ProductForm
-          productOptions={productOptions}
-          selectedVariant={selectedVariant}
-        />
-        <br />
-        <br />
-        <p>
-          <strong>Description</strong>
-        </p>
-        <br />
-        <div dangerouslySetInnerHTML={{__html: descriptionHtml}} />
-        <br />
       </div>
-      <Analytics.ProductView
-        data={{
-          products: [
-            {
-              id: product.id,
-              title: product.title,
-              price: selectedVariant?.price.amount || '0',
-              vendor: product.vendor,
-              variantId: selectedVariant?.id || '',
-              variantTitle: selectedVariant?.title || '',
-              quantity: 1,
-            },
-          ],
-        }}
-      />
-    </div>
+      <CustomReviewSlider reviews={reviews} />
+    </>
   );
 }
 

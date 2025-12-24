@@ -2,6 +2,7 @@ import {Await, useLoaderData, Link} from 'react-router';
 import {Suspense} from 'react';
 import {Image} from '@shopify/hydrogen';
 import {ProductItem} from '~/components/ProductItem';
+import CustomImageText from '~/components/customImageText';
 
 /**
  * @type {Route.MetaFunction}
@@ -66,6 +67,12 @@ export default function Homepage() {
     <div className="home">
       <FeaturedCollection collection={data.featuredCollection} />
       <RecommendedProducts products={data.recommendedProducts} />
+      <CustomImageText
+        title="Discover Our New Collection"
+        description="Bold styles, sustainable fabrics — shop the latest looks."
+        buttonText="Shop Now"
+        buttonHref="/collections/shoes"
+      />
     </div>
   );
 }
